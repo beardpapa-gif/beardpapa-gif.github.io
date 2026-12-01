@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Monsters' Soirée — Portfolio</title>
+  <meta name="description" content="怪物たちの夜会へようこそ。ダークファンタジーなポートフォリオ（制作中）。" />
+  <meta name="theme-color" content="#0b0710" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%238b5cf6' stroke='%23140b18' stroke-width='6'/%3E%3Ccircle cx='50' cy='46' r='20' fill='%23fff'/%3E%3Ccircle cx='54' cy='46' r='9' fill='%23140b18'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;800&family=Kiwi+Maru:wght@400;500&family=Shippori+Mincho:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="is-loading">
+
+  <!-- ============ LOADER : 召喚の儀 ============ -->
+  <div id="loader" aria-live="polite">
+    <div class="loader-stage">
+      <svg class="sigil" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <path id="runePath" d="M200 200 m-150 0 a150 150 0 1 1 300 0 a150 150 0 1 1 -300 0" />
+          <path id="runePath2" d="M200 200 m-112 0 a112 112 0 1 1 224 0 a112 112 0 1 1 -224 0" />
+        </defs>
+        <g class="sigil-lines">
+          <circle cx="200" cy="200" r="178" />
+          <circle cx="200" cy="200" r="168" />
+          <circle cx="200" cy="200" r="128" />
+          <circle cx="200" cy="200" r="96" />
+          <polygon points="200,32 345.5,284 54.5,284" />
+          <polygon points="200,368 54.5,116 345.5,116" />
+          <circle cx="200" cy="32" r="12" /><circle cx="345.5" cy="284" r="12" /><circle cx="54.5" cy="284" r="12" />
+          <circle cx="200" cy="368" r="12" /><circle cx="54.5" cy="116" r="12" /><circle cx="345.5" cy="116" r="12" />
+        </g>
+        <g class="sigil-runes r1"><text><textPath href="#runePath">ᚠᚢᚦᚨᚱᚲ ✦ ᚷᚹᚺᚾᛁᛃ ✦ ᛇᛈᛉᛊᛏᛒ ✦ ᛖᛗᛚᛜᛞᛟ ✦ ᚠᚢᚦᚨᚱᚲ ✦ ᚷᚹᚺᚾᛁᛃ ✦</textPath></text></g>
+        <g class="sigil-runes r2"><text><textPath href="#runePath2">✧ MONSTRA ✧ CONVIVIUM ✧ NOCTIS ✧ AMICI ✧</textPath></text></g>
+      </svg>
+      <div class="loader-eye" aria-hidden="true">
+        <svg viewBox="0 0 200 120">
+          <defs>
+            <radialGradient id="lIris" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#ffe9a8" /><stop offset=".45" stop-color="#ff9a3d" /><stop offset="1" stop-color="#a1240f" />
+            </radialGradient>
+            <clipPath id="lEyeClip"><path d="M10 60 Q100 -10 190 60 Q100 130 10 60Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#lEyeClip)">
+            <rect width="200" height="120" fill="#f4ead6" />
+            <g class="l-iris"><circle cx="100" cy="60" r="34" fill="url(#lIris)" /><ellipse class="l-pupil" cx="100" cy="60" rx="7" ry="26" fill="#0b0710" /><circle cx="88" cy="48" r="6" fill="#fff" opacity=".8" /></g>
+            <rect class="l-lid top" x="0" y="-60" width="200" height="120" fill="#0b0710" />
+            <rect class="l-lid bot" x="0" y="60" width="200" height="120" fill="#0b0710" />
+          </g>
+          <path d="M10 60 Q100 -10 190 60 Q100 130 10 60Z" fill="none" stroke="#ff9a3d" stroke-width="3" />
+        </svg>
+      </div>
+      <div class="loader-count"><span class="num">000</span><span class="pct">%</span></div>
+    </div>
+    <p class="loader-msg">召喚の儀を執り行っています…</p>
+    <p class="loader-foot">MONSTERS' SOIRÉE — EST. 20XX</p>
+  </div>
+  <div id="iris" aria-hidden="true"><div class="iris-ring"></div></div>
+
+  <!-- ============ GLOBAL FX ============ -->
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="fx-grain" aria-hidden="true"></div>
+  <div class="fx-vignette" aria-hidden="true"></div>
+  <div class="fx-flash" aria-hidden="true"></div>
+  <canvas id="trail" aria-hidden="true"></canvas>
+  <div id="cursor" aria-hidden="true"><div class="c-ring"></div><div class="c-core"></div><span class="c-label"></span></div>
+
+  <!-- ============ HUD ============ -->
+  <header class="hud">
+    <a href="#hero" class="hud-logo" data-cursor="帰還" data-nav>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" /><polygon points="20,5 33,27 7,27" /><polygon points="20,35 7,13 33,13" /></svg>
+      <span>NOCTURNE<small>仮ロゴ</small></span>
+    </a>
+    <div class="hud-clock" aria-label="現在時刻"><span class="hc-time">--:--</span><span class="hc-msg">丑三つ時を計測中…</span></div>
+    <button class="hud-menu" aria-label="メニューを開く" aria-expanded="false" data-cursor="覗く">
+      <svg viewBox="0 0 64 40" aria-hidden="true">
+        <path class="hm-outline" d="M4 20 Q32 -6 60 20 Q32 46 4 20Z" />
+        <circle class="hm-iris" cx="32" cy="20" r="9" />
+        <circle class="hm-pupil" cx="32" cy="20" r="4" />
+      </svg>
+      <span class="hm-txt">MENU</span>
+    </button>
+  </header>
+
+  <aside class="candle" aria-hidden="true">
+    <div class="candle-flame"><i></i></div>
+    <div class="candle-wick"></div>
+    <div class="candle-wax"><span class="drip d1"></span><span class="drip d2"></span></div>
+    <div class="candle-plate"></div>
+  </aside>
+  <div class="section-ind" aria-hidden="true"><span class="si-num">00</span><span class="si-line"></span><span class="si-name">PROLOGUE</span></div>
+
+  <!-- ============ MENU ============ -->
+  <nav id="menu" aria-hidden="true">
+    <div class="menu-bg"></div>
+    <div class="menu-inner">
+      <p class="menu-kicker">— 夜会の見取り図 / FLOOR MAP —</p>
+      <ul class="menu-list">
+        <li><a href="#hero" data-nav data-monster="wisp"><i>00</i><span>Prologue</span><em>玄関ホール</em></a></li>
+        <li><a href="#about" data-nav data-monster="ghost"><i>01</i><span>Guestbook</span><em>宿帳</em></a></li>
+        <li><a href="#works" data-nav data-monster="cyclops"><i>02</i><span>Collection</span><em>呪物蒐集録</em></a></li>
+        <li><a href="#watcher" data-nav data-monster="bat"><i>03</i><span>The Watcher</span><em>覗く者</em></a></li>
+        <li><a href="#skills" data-nav data-monster="slime"><i>04</i><span>Alchemy</span><em>錬金棚</em></a></li>
+        <li><a href="#journey" data-nav data-monster="skull"><i>05</i><span>Journey</span><em>旅路</em></a></li>
+        <li><a href="#contact" data-nav data-monster="octo"><i>06</i><span>Letter</span><em>手紙</em></a></li>
+      </ul>
+      <div class="menu-peek" aria-hidden="true"></div>
+      <p class="menu-foot">※ 夜会中は走らないでください（スライムが滑ります）</p>
+    </div>
+  </nav>
+
+  <!-- jaw transition -->
+  <div id="jaws" aria-hidden="true">
+    <div class="jaw jaw-top"><div class="gum"></div><div class="teeth"></div></div>
+    <div class="jaw jaw-bot"><div class="teeth"></div><div class="gum"></div></div>
+  </div>
+
+  <!-- ============ CONTENT ============ -->
+  <main id="main">
+
+    <!-- HERO -->
+    <section id="hero" class="sec" data-theme="night" data-name="PROLOGUE" data-num="00">
+      <div class="moon-wrap"><button class="moon" aria-label="月" data-cursor="つつく"><span class="moon-face"><i class="me l"></i><i class="me r"></i><i class="mm"></i></span></button></div>
+      <div class="hero-layers" aria-hidden="true">
+        <svg class="layer l-far" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 360 C180 300 300 330 420 300 C560 260 640 320 780 290 C900 265 1000 300 1120 270 C1260 240 1380 300 1600 260 V500 H0Z" fill="#231536" />
+          <g fill="#1b1029">
+            <rect x="1040" y="150" width="46" height="170" /><polygon points="1032,152 1063,80 1094,152" />
+            <rect x="1100" y="200" width="80" height="120" /><rect x="1180" y="120" width="36" height="200" /><polygon points="1174,122 1198,56 1222,122" />
+            <rect x="1216" y="210" width="64" height="110" /><rect x="1280" y="170" width="30" height="150" /><polygon points="1276,172 1295,120 1314,172" />
+          </g>
+          <g class="windows" fill="#ffb347"><rect x="1056" y="180" width="10" height="16" /><rect x="1192" y="160" width="10" height="14" /><rect x="1132" y="240" width="9" height="13" /><rect x="1290" y="200" width="8" height="12" /><rect x="1240" y="250" width="9" height="12" /></g>
+        </svg>
+        <svg class="layer l-mid" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 400 C140 360 260 390 400 370 C560 345 700 400 860 380 C1020 360 1180 405 1340 375 C1450 355 1520 370 1600 360 V500 H0Z" fill="#150c20" />
+          <g fill="none" stroke="#150c20" stroke-linecap="round">
+            <path d="M260 380 C262 320 250 290 262 240" stroke-width="12" /><path d="M258 300 C230 280 220 270 206 248" stroke-width="7" /><path d="M262 270 C290 250 300 236 318 230" stroke-width="7" /><path d="M262 245 C258 225 266 212 276 200" stroke-width="5" /><path d="M210 252 C200 240 196 232 186 230" stroke-width="4" />
+            <path d="M1460 372 C1458 330 1468 300 1456 262" stroke-width="10" /><path d="M1458 310 C1480 296 1490 286 1500 270" stroke-width="6" /><path d="M1460 288 C1436 272 1428 262 1420 248" stroke-width="5" />
+          </g>
+          <g class="graves" fill="#150c20"><path d="M560 380 v-34 a16 16 0 0 1 32 0 v34z" /><path d="M612 384 v-24 a12 12 0 0 1 24 0 v24z" /><rect x="900" y="340" width="6" height="40" /><rect x="889" y="350" width="28" height="6" /></g>
+        </svg>
+        <svg class="layer l-near" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 440 C200 420 380 450 600 432 C820 414 1000 452 1220 436 C1400 424 1500 440 1600 432 V500 H0Z" fill="#0b0710" />
+        </svg>
+      </div>
+
+      <div class="hero-copy">
+        <p class="hero-kicker"><span>✦</span> A PORTFOLIO OF <span>✦</span> 仮タイトル</p>
+        <h1 class="hero-title" aria-label="Monsters' Soirée">
+          <span class="ht-line" data-split>MONSTERS'</span>
+          <span class="ht-line ht-2" data-split>SOIRÉE</span>
+        </h1>
+        <p class="hero-sub">怪物たちの夜会へ、ようこそ。<br /><b>[ Your Name ]</b> — Designer / Developer <i>（仮）</i></p>
+      </div>
+
+      <div class="hero-crowd" aria-label="夜会の住人たち"></div>
+
+      <div class="spider" aria-hidden="true" data-cursor="ゆらす">
+        <span class="spider-thread"></span>
+        <svg class="spider-body" viewBox="0 0 60 60"><g stroke="#140b18" stroke-width="3" fill="none" stroke-linecap="round"><path d="M22 28 L8 18 L4 26" /><path d="M22 32 L6 34 L2 42" /><path d="M24 36 L12 46 L12 54" /><path d="M38 28 L52 18 L56 26" /><path d="M38 32 L54 34 L58 42" /><path d="M36 36 L48 46 L48 54" /></g><circle cx="30" cy="32" r="13" fill="#2a1838" stroke="#140b18" stroke-width="3" /><circle cx="25" cy="30" r="4" fill="#fff" /><circle cx="35" cy="30" r="4" fill="#fff" /><circle cx="25.5" cy="31" r="2" fill="#140b18" /><circle cx="35.5" cy="31" r="2" fill="#140b18" /><path d="M26 37 q4 3 8 0" stroke="#140b18" stroke-width="2" fill="none" /></svg>
+        <span class="spider-txt">SCROLL</span>
+      </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquees" aria-hidden="true">
+      <div class="mq mq-a"><div class="mq-track"></div></div>
+      <div class="mq mq-b"><div class="mq-track"></div></div>
+    </div>
+
+    <!-- ABOUT -->
+    <section id="about" class="sec" data-theme="violet" data-name="GUESTBOOK" data-num="01">
+      <header class="sec-head">
+        <span class="sh-num">01</span>
+        <h2 class="sh-title" data-scramble>GUESTBOOK</h2>
+        <p class="sh-ja">宿帳 — あなたは何者？</p>
+      </header>
+      <div class="about-grid">
+        <div class="mirror" data-cursor="映す">
+          <svg class="mirror-frame" viewBox="0 0 300 400" aria-hidden="true">
+            <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d68a" /><stop offset=".5" stop-color="#a6762b" /><stop offset="1" stop-color="#f0c76a" /></linearGradient></defs>
+            <ellipse cx="150" cy="200" rx="128" ry="178" fill="none" stroke="url(#gold)" stroke-width="18" />
+            <ellipse cx="150" cy="200" rx="140" ry="190" fill="none" stroke="#5b3d16" stroke-width="3" />
+            <path d="M150 4 c-20 10 -30 24 -18 30 c8 4 14 -6 18 -12 c4 6 10 16 18 12 c12 -6 2 -20 -18 -30z" fill="url(#gold)" />
+            <path d="M150 396 c-20 -10 -30 -24 -18 -30 c8 -4 14 6 18 12 c4 -6 10 -16 18 -12 c12 6 2 20 -18 30z" fill="url(#gold)" />
+            <circle cx="22" cy="200" r="9" fill="url(#gold)" /><circle cx="278" cy="200" r="9" fill="url(#gold)" />
+          </svg>
+          <div class="mirror-glass">
+            <div class="mirror-you"><span>YOUR<br />PHOTO</span><small>写真（仮）</small></div>
+            <div class="mirror-true"></div>
+          </div>
+          <p class="mirror-cap">鏡に触れると、本当の姿が…</p>
+        </div>
+        <div class="about-text">
+          <p class="reveal-text">ここには<em>自己紹介</em>が入ります。夜な夜な<em>ピクセル</em>を煮込み、<em>コード</em>に呪文を刻む者。怪物たちと<em>机を並べて</em>、ちょっと不気味で、とびきり楽しいものを作っています。いまはまだ<em>仮の文章</em>ですが、そのうち本物の言葉で埋まるでしょう。</p>
+          <dl class="stats">
+            <div><dt>召喚歴</dt><dd><b data-count="7">0</b><small>年</small></dd></div>
+            <div><dt>封印した案件</dt><dd><b data-count="42">0</b><small>件</small></dd></div>
+            <div><dt>飲んだ珈琲</dt><dd><b data-count="9999">0</b><small>杯+</small></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- WORKS -->
+    <section id="works" class="sec" data-theme="crimson" data-name="COLLECTION" data-num="02">
+      <div class="works-pin">
+        <header class="sec-head works-head">
+          <span class="sh-num">02</span>
+          <h2 class="sh-title" data-scramble>COLLECTION</h2>
+          <p class="sh-ja">呪物蒐集録 — 手に取るときは慎重に</p>
+        </header>
+        <div class="works-bgnum" aria-hidden="true"><span class="wb-cur">01</span><span class="wb-tot">/06</span></div>
+        <div class="works-track"></div>
+        <div class="works-progress" aria-hidden="true"><div class="wp-bone"><span class="wp-fill"></span></div><span class="wp-skull">☠</span></div>
+      </div>
+    </section>
+
+    <!-- WATCHER -->
+    <section id="watcher" class="sec" data-theme="abyss" data-name="THE WATCHER" data-num="03">
+      <div class="watcher-pin">
+        <div class="w-veil"></div>
+        <svg class="giant-eye" viewBox="0 0 1000 560" aria-hidden="true">
+          <defs>
+            <radialGradient id="gIris" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff2b0" /><stop offset=".25" stop-color="#ffb13d" /><stop offset=".6" stop-color="#d9431a" /><stop offset="1" stop-color="#4a0a10" />
+            </radialGradient>
+            <radialGradient id="gSclera" cx="50%" cy="50%" r="60%">
+              <stop offset=".55" stop-color="#f3e6cf" /><stop offset="1" stop-color="#b98a7a" />
+            </radialGradient>
+            <clipPath id="gClip"><path class="ge-shape" d="M40 280 Q500 -60 960 280 Q500 620 40 280Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#gClip)">
+            <rect width="1000" height="560" fill="url(#gSclera)" />
+            <g class="ge-veins" stroke="#b3342b" stroke-width="2" fill="none" opacity=".55">
+              <path d="M60 280 q60 -10 90 -40 q20 -20 50 -18" /><path d="M80 300 q70 20 120 10" /><path d="M940 280 q-60 -14 -100 -44 q-20 -16 -50 -12" /><path d="M920 300 q-70 24 -130 6 q-20 -6 -40 6" /><path d="M150 240 q10 -20 30 -24" /><path d="M850 330 q-14 18 -36 22" />
+            </g>
+            <g class="ge-iris">
+              <circle cx="500" cy="280" r="190" fill="url(#gIris)" />
+              <g class="ge-fibers" stroke="#ffde8a" stroke-opacity=".35" stroke-width="2"></g>
+              <circle cx="500" cy="280" r="190" fill="none" stroke="#2a0508" stroke-width="10" />
+              <ellipse class="ge-pupil" cx="500" cy="280" rx="26" ry="150" fill="#0b0710" />
+              <ellipse cx="440" cy="210" rx="34" ry="22" fill="#fff" opacity=".85" /><circle cx="560" cy="350" r="10" fill="#fff" opacity=".5" />
+            </g>
+            <rect class="ge-lid top" x="-20" y="-560" width="1040" height="840" fill="#120914" />
+            <rect class="ge-lid bot" x="-20" y="280" width="1040" height="840" fill="#120914" />
+          </g>
+          <path class="ge-rim" d="M40 280 Q500 -60 960 280 Q500 620 40 280Z" fill="none" stroke="#2a1530" stroke-width="10" />
+          <g class="ge-lashes" stroke="#120914" stroke-width="10" stroke-linecap="round"><path d="M200 150 l-30 -60" /><path d="M330 90 l-14 -66" /><path d="M500 62 v-70" /><path d="M670 90 l14 -66" /><path d="M800 150 l30 -60" /></g>
+          <g class="ge-happy" fill="none" stroke="#ffb13d" stroke-width="22" stroke-linecap="round"><path d="M200 330 Q500 60 800 330" /></g>
+          <g class="ge-blush"><ellipse cx="140" cy="430" rx="90" ry="34" fill="#ff5a7a" opacity=".45" /><ellipse cx="860" cy="430" rx="90" ry="34" fill="#ff5a7a" opacity=".45" /></g>
+        </svg>
+        <div class="w-lines">
+          <p class="wl wl-1"><span data-split>……何かが、こちらを見ている。</span></p>
+          <p class="wl wl-2"><span data-split>目を逸らすな。</span></p>
+          <p class="wl wl-3"><span data-split>……友達に、なってくれる？</span></p>
+        </div>
+        <div class="w-friends"></div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="sec" data-theme="toxic" data-name="ALCHEMY" data-num="04">
+      <header class="sec-head">
+        <span class="sh-num">04</span>
+        <h2 class="sh-title" data-scramble>ALCHEMY</h2>
+        <p class="sh-ja">錬金棚 — 扱える秘薬の一覧</p>
+      </header>
+      <div class="lab">
+        <div class="shelf"><div class="shelf-row"></div><div class="shelf-board"></div></div>
+        <div class="cauldron-wrap" data-cursor="かき混ぜる">
+          <div class="cauldron-bubbles"></div>
+          <svg class="cauldron" viewBox="0 0 300 240" aria-hidden="true">
+            <ellipse cx="150" cy="60" rx="120" ry="26" fill="#2a1838" stroke="#140b18" stroke-width="6" />
+            <ellipse class="brew" cx="150" cy="62" rx="104" ry="18" fill="#8dff5a" />
+            <path d="M34 66 C24 150 70 214 150 214 C230 214 276 150 266 66 C240 86 60 86 34 66Z" fill="#241430" stroke="#140b18" stroke-width="6" />
+            <path d="M60 110 C70 160 100 186 140 192" stroke="#3b2550" stroke-width="10" fill="none" stroke-linecap="round" />
+            <path d="M80 210 l-14 24 M220 210 l14 24" stroke="#140b18" stroke-width="12" stroke-linecap="round" />
+            <ellipse cx="150" cy="60" rx="120" ry="26" fill="none" stroke="#3b2550" stroke-width="4" />
+          </svg>
+          <div class="cauldron-fire"><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="cauldron-cap">クリックで何かが生まれる…？</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section id="journey" class="sec" data-theme="deepsea" data-name="JOURNEY" data-num="05">
+      <header class="sec-head">
+        <span class="sh-num">05</span>
+        <h2 class="sh-title" data-scramble>JOURNEY</h2>
+        <p class="sh-ja">旅路 — ヒノタマが道を照らします</p>
+      </header>
+      <div class="path-wrap">
+        <svg class="path-svg" viewBox="0 0 600 2000" preserveAspectRatio="none" aria-hidden="true">
+          <path class="path-ghost" d="M300 0 C520 160 520 300 300 400 C80 500 80 640 300 800 C520 960 520 1100 300 1200 C80 1300 80 1440 300 1600 C520 1760 480 1900 300 2000" />
+          <path class="path-line" d="M300 0 C520 160 520 300 300 400 C80 500 80 640 300 800 C520 960 520 1100 300 1200 C80 1300 80 1440 300 1600 C520 1760 480 1900 300 2000" />
+        </svg>
+        <div class="path-walker"></div>
+        <ol class="milestones"></ol>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="sec" data-theme="dawn" data-name="LETTER" data-num="06">
+      <header class="sec-head center">
+        <span class="sh-num">06</span>
+        <h2 class="sh-title" data-scramble>LETTER</h2>
+        <p class="sh-ja">夜が明ける前に、一筆どうぞ。</p>
+      </header>
+      <div class="envelope" data-cursor="封を切る">
+        <div class="env-back"></div>
+        <div class="letter">
+          <p class="lt-hi">親愛なる訪問者へ</p>
+          <p>お仕事のご依頼・ご相談はこちらから（仮）。<br />怪物たちも楽しみに待っています。</p>
+          <ul class="lt-links">
+            <li><a href="#" data-cursor="送る">mail@example.com</a></li>
+            <li><a href="#" data-cursor="覗く">X / Twitter</a></li>
+            <li><a href="#" data-cursor="覗く">GitHub</a></li>
+          </ul>
+          <p class="lt-sign">— [ Your Name ] と愉快な仲間たち</p>
+        </div>
+        <div class="env-front"></div>
+        <div class="env-flap"></div>
+        <button class="seal" aria-label="封蝋を割る"><span class="seal-face">☻</span><span class="seal-crack"></span></button>
+      </div>
+      <div class="farewell"></div>
+      <footer class="foot">
+        <button class="to-top" data-cursor="飛ぶ">▲ コウモリ便で最上階へ</button>
+        <p>© 20XX [ Your Name ] — 夜更かしは計画的に。</p>
+        <p class="foot-hint">ひみつ：キーボードで <kbd>p</kbd><kbd>a</kbd><kbd>r</kbd><kbd>t</kbd><kbd>y</kbd></p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- WORK DETAIL OVERLAY -->
+  <div id="work-detail" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="wd-art"></div>
+    <div class="wd-body">
+      <p class="wd-num"></p>
+      <h3 class="wd-title"></h3>
+      <p class="wd-tags"></p>
+      <p class="wd-text">ここに作品の説明が入ります（仮）。制作背景、使った技術、こだわったポイント、関わった怪物たちの証言など。スクリーンショットや動画もここに並ぶ予定です。</p>
+      <div class="wd-gallery"><span></span><span></span><span></span></div>
+    </div>
+    <button class="wd-close" data-cursor="封印">✕ 封印する</button>
+  </div>
+
+  <div id="events" aria-hidden="true"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/vendor/MotionPathPlugin.min.js"></script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
