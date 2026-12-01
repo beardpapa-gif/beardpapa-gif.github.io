@@ -93,6 +93,7 @@ export function flash(color = '#fff', strength = 0.85) {
 const watched = new Set();
 const io = new IntersectionObserver((ents) => {
   ents.forEach((e) => e.isIntersecting ? watched.add(e.target) : watched.delete(e.target));
+  rectsDirty = true;
 }, { rootMargin: '100px' });
 
 /** コンテナ内のモンスターの瞳をカーソル追従させる */
@@ -109,21 +110,42 @@ export function trackEyes(root) {
 
 export const eyeOverride = { target: null }; // {x,y} を入れると全員がそこを見る
 
+// 位置の計測（getBoundingClientRect）は強制レイアウトを起こすため、
+// スクロール・リサイズ時と数フレームに1回だけ行い、結果をキャッシュする
+let rectsDirty = true, frameNo = 0;
+addEventListener('scroll', () => (rectsDirty = true), { passive: true });
+addEventListener('resize', () => (rectsDirty = true));
+
 function eyeLoop() {
+  requestAnimationFrame(eyeLoop);
+  if (!watched.size) return;
+  frameNo++;
+  if (rectsDirty || frameNo % 10 === 0) {
+    watched.forEach((e) => {
+      const r = e.getBoundingClientRect();
+      e._cx = r.left + r.width / 2; e._cy = r.top + r.height / 2; e._ok = r.width > 0;
+    });
+    rectsDirty = false;
+  }
   const tx = eyeOverride.target ? eyeOverride.target.x : mouse.x;
   const ty = eyeOverride.target ? eyeOverride.target.y : mouse.y;
-  const reads = [];
-  watched.forEach((e) => reads.push([e, e.getBoundingClientRect()]));
-  for (const [e, r] of reads) {
-    if (!r.width) continue;
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const dx = tx - cx, dy = ty - cy;
+  watched.forEach((e) => {
+    if (!e._ok) return;
+    const dx = tx - e._cx, dy = ty - e._cy;
     const dist = Math.hypot(dx, dy) || 1;
     const k = Math.min(1, dist / 220);
     const gx = (dx / dist) * e._max * k, gy = (dy / dist) * e._max * k;
-    e._cur.x += (gx - e._cur.x) * 0.2; e._cur.y += (gy - e._cur.y) * 0.2;
-    e._pupil.style.transform = `translate(${e._cur.x.toFixed(2)}px, ${e._cur.y.toFixed(2)}px)`;
-  }
-  requestAnimationFrame(eyeLoop);
+    const nx = e._cur.x + (gx - e._cur.x) * 0.2, ny = e._cur.y + (gy - e._cur.y) * 0.2;
+    if (Math.abs(nx - e._cur.x) < 0.01 && Math.abs(ny - e._cur.y) < 0.01) return; // 静止中は書き込まない
+    e._cur.x = nx; e._cur.y = ny;
+    e._pupil.setAttribute('transform', `translate(${nx.toFixed(2)} ${ny.toFixed(2)})`);
+  });
 }
 requestAnimationFrame(eyeLoop);
+
+/* ---------- 画面外のCSSアニメーションを一時停止 ---------- */
+const pauseIO = new IntersectionObserver((ents) => {
+  ents.forEach((e) => e.target.classList.toggle('anim-off', !e.isIntersecting));
+}, { rootMargin: '80px' });
+/** 要素（モンスター・ポーション等）が画面外の間はアニメーションを止める */
+export function autoPause(el) { pauseIO.observe(el); }

@@ -1,4 +1,5 @@
 // 夜会の住人たち — すべてインラインSVGで描画（外部画像なし）
+import { autoPause } from './utils.js';
 const INK = '#140b18';
 
 let eyeSeq = 0;
@@ -170,6 +171,7 @@ export function createMonster(key, { cls = '', label = true } = {}) {
   el.className = `monster m-${key} ${cls}`.trim();
   el.dataset.monster = key;
   el.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${m.svg()}</svg>${label ? `<span class="m-name">${m.name}<small>${m.title}</small></span>` : ''}`;
+  autoPause(el);
   return el;
 }
 

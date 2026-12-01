@@ -1,6 +1,6 @@
 // 各セクションの演出
 import { MONSTERS, MONSTER_KEYS, createMonster, monsterSVG } from './monsters.js';
-import { splitChars, scramble, say, shake, flash, trackEyes, mouse, rand, pick, clamp, reduceMotion, eyeOverride } from './utils.js';
+import { splitChars, scramble, say, shake, flash, trackEyes, mouse, rand, pick, clamp, reduceMotion, eyeOverride, autoPause } from './utils.js';
 import { theme } from './bg.js';
 import { cursorFx } from './cursor.js';
 
@@ -17,13 +17,17 @@ const THEMES = {
   dawn:    { top: '#1b1033', bot: '#c8566a', accent: '#ffc27a', e: [255, 200, 120], f: [255, 150, 140], fogA: 0.07, starA: 0.25 },
 };
 let currentTheme = '';
+const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 function applyTheme(name, instant = false) {
   if (name === currentTheme) return;
   currentTheme = name;
   const t = THEMES[name]; if (!t) return;
   const d = instant ? 0 : 1.4;
-  gsap.to(document.documentElement, { '--sky-top': t.top, '--sky-bot': t.bot, '--accent': t.accent, duration: d, ease: 'power2.inOut', overwrite: 'auto' });
-  gsap.to(theme, { er: t.e[0], eg: t.e[1], eb: t.e[2], fr: t.f[0], fg: t.f[1], fb: t.f[2], fogA: t.fogA, starA: t.starA, duration: d, ease: 'power2.inOut', overwrite: 'auto' });
+  // :root の CSS変数を毎フレーム書き換えると全要素のスタイル再計算が走るため、
+  // 空の色はキャンバス側で補間し、アクセント色は一度だけ切り替える
+  document.documentElement.style.setProperty('--accent', t.accent);
+  const [tr, tg, tb] = hexRGB(t.top), [br, bg, bb] = hexRGB(t.bot);
+  gsap.to(theme, { tr, tg, tb, br, bg, bb, er: t.e[0], eg: t.e[1], eb: t.e[2], fr: t.f[0], fg: t.f[1], fb: t.f[2], fogA: t.fogA, starA: t.starA, duration: d, ease: 'power2.inOut', overwrite: 'auto' });
 }
 
 function initSectionTracking() {
@@ -73,6 +77,8 @@ const HELLOS = ['やあ！', 'ようこそ！', 'いらっしゃい', 'ばぁ！
 function initHero() {
   const hero = document.getElementById('hero');
   const crowd = hero.querySelector('.hero-crowd');
+  autoPause(hero.querySelector('.hero-layers'));
+  autoPause(hero.querySelector('.spider'));
   CROWD.forEach((c, i) => {
     const m = createMonster(c.k, { cls: 'crowd-m' });
     m.style.setProperty('--s', c.s);
@@ -110,7 +116,7 @@ function initHero() {
   document.addEventListener('soiree:reveal', () => {
     const tl = gsap.timeline({ delay: 0.15 });
     tl.to('.moon', { scale: 1, opacity: 1, duration: 1.6, ease: 'expo.out' }, 0)
-      .to(titleChars, { yPercent: 0, rotateX: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: { each: 0.045, from: 'random' } }, 0.2)
+      .to(titleChars, { yPercent: 0, rotateX: 0, opacity: 1, duration: 1.2, ease: 'expo.out', stagger: { each: 0.045, from: 'random' }, onComplete: () => gsap.set(titleChars, { clearProps: 'transform' }) }, 0.2)
       .to('.hero-kicker', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.5)
       .to('.hero-sub', { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.8)
       .to(crowd.children, { yPercent: 0, duration: 0.9, ease: 'back.out(2)', stagger: { each: 0.09, from: 'center' } }, 0.9)
@@ -183,16 +189,18 @@ function initMarquee(lenis) {
   };
   const ta = document.querySelector('.mq-a .mq-track'), tb = document.querySelector('.mq-b .mq-track');
   fill(ta, a, true); fill(tb, b, false);
-  let pa = 0, pb = 0, dir = 1;
+  let pa = 0, pb = 0, dir = 1, visible = false, lastSkew = 0;
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(document.querySelector('.marquees'));
   gsap.ticker.add((_, dt) => {
+    if (!visible) return;
     const v = lenis ? lenis.velocity : 0;
     if (Math.abs(v) > 0.5) dir = Math.sign(v);
     const sp = (0.02 + Math.min(Math.abs(v) * 0.01, 0.4)) * dt * 0.06;
     pa = (pa - sp * dir) % 50; pb = (pb + sp * dir * 0.8) % 50;
     ta.style.transform = `translate3d(${pa > 0 ? pa - 50 : pa}%,0,0)`;
     tb.style.transform = `translate3d(${pb > 0 ? pb - 50 : pb}%,0,0)`;
-    const skew = clamp(v * 0.3, -12, 12);
-    ta.parentElement.style.setProperty('--skew', `${skew}deg`);
+    const skew = Math.round(clamp(v * 0.3, -12, 12) * 4) / 4;
+    if (skew !== lastSkew) { lastSkew = skew; ta.parentElement.style.transform = `rotate(-4deg) skewX(${skew}deg)`; }
   });
 }
 
@@ -209,6 +217,7 @@ function initAbout() {
   const turb = defs.querySelector('feTurbulence');
 
   const mirror = document.querySelector('.mirror');
+  autoPause(mirror);
   const trueEl = mirror.querySelector('.mirror-true');
   trueEl.innerHTML = monsterSVG('cyclops');
   trackEyes(trueEl);
@@ -244,8 +253,8 @@ function initAbout() {
       p.appendChild(s);
     });
   });
-  gsap.fromTo(p.querySelectorAll('.rc'), { opacity: 0.12, filter: 'blur(4px)' }, {
-    opacity: 1, filter: 'blur(0px)', stagger: 0.05, ease: 'none',
+  gsap.fromTo(p.querySelectorAll('.rc'), { opacity: 0.12 }, {
+    opacity: 1, stagger: 0.05, ease: 'none',
     scrollTrigger: { trigger: p, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 },
   });
 
@@ -296,6 +305,7 @@ function initWorks(lenis) {
   trackEyes(track);
 
   const cards = [...track.querySelectorAll('.card')];
+  cards.forEach(autoPause);
   const cur = sec.querySelector('.wb-cur');
   const fillEl = sec.querySelector('.wp-fill');
   const skull = sec.querySelector('.wp-skull');
@@ -326,7 +336,13 @@ function initWorks(lenis) {
 
   // 速度でしなる
   const skewTo = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3.out' });
-  gsap.ticker.add(() => skewTo(clamp((lenis ? lenis.velocity : 0) * -0.25, -8, 8)));
+  let worksOn = false, lastSk = 0;
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (st) => (worksOn = st.isActive) });
+  gsap.ticker.add(() => {
+    if (!worksOn) return;
+    const sk = Math.round(clamp((lenis ? lenis.velocity : 0) * -0.25, -8, 8) * 2) / 2;
+    if (sk !== lastSk) { lastSk = sk; skewTo(sk); }
+  });
 
   // 3Dティルト + ホロ
   cards.forEach((c) => {
@@ -481,9 +497,12 @@ function initWatcher() {
   const iy = gsap.quickTo(iris, 'y', { duration: 0.8, ease: 'power3.out' });
   let active = false;
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => (active = s.isActive) });
+  let er = null;
+  addEventListener('scroll', () => (er = null), { passive: true });
+  addEventListener('resize', () => (er = null));
   gsap.ticker.add(() => {
     if (!active) return;
-    const r = svg.getBoundingClientRect();
+    const r = er || (er = svg.getBoundingClientRect());
     const nx = clamp((mouse.x - (r.left + r.width / 2)) / (r.width / 2), -1, 1);
     const ny = clamp((mouse.y - (r.top + r.height / 2)) / (r.height / 2), -1, 1);
     ix(nx * 170); iy(ny * 60);
@@ -533,6 +552,7 @@ function initSkills() {
     </div>`).join('');
 
   const potions = [...row.querySelectorAll('.potion')];
+  potions.forEach(autoPause);
   ScrollTrigger.create({
     trigger: row, start: 'top 80%', once: true,
     onEnter: () => {
@@ -559,6 +579,7 @@ function initSkills() {
 
   // 大釜
   const cw = document.querySelector('.cauldron-wrap');
+  autoPause(cw);
   const bubbles = cw.querySelector('.cauldron-bubbles');
   for (let i = 0; i < 14; i++) {
     const b = document.createElement('i');
