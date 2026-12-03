@@ -1,12 +1,14 @@
 // 予測不能な出来事：コウモリの群れ・稲妻・覗き見・流れ星・闇の目・パーティー
 import { MONSTERS, MONSTER_KEYS, createMonster, monsterSVG } from './monsters.js';
 import { rand, randi, pick, say, shake, flash, trackEyes, reduceMotion } from './utils.js';
+import { audio } from './audio.js';
 
 const layer = () => document.getElementById('events');
 let lastEvent = 0;
 
 function bats(n = randi(10, 18)) {
   const L = layer();
+  audio.sfx('bats');
   const dir = Math.random() < 0.5 ? 1 : -1;
   const baseY = rand(0.1, 0.6) * innerHeight;
   for (let i = 0; i < n; i++) {
@@ -29,6 +31,7 @@ function bats(n = randi(10, 18)) {
 
 function lightning() {
   const L = layer();
+  audio.sfx('thunder');
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('class', 'ev-bolt');
@@ -54,6 +57,7 @@ function peek() {
   const side = pick(['left', 'right', 'bottom']);
   const m = createMonster(k, { cls: `ev-peek from-${side}`, label: false });
   L.appendChild(m); trackEyes(m);
+  setTimeout(() => audio.voice(k), 700);
   if (side === 'bottom') m.style.left = `${rand(15, 75)}%`; else m.style.top = `${rand(25, 65)}%`;
   const prop = side === 'bottom' ? { yPercent: 100 } : side === 'left' ? { xPercent: -100, rotate: 90 } : { xPercent: 100, rotate: -90 };
   const shown = side === 'bottom' ? { yPercent: 35 } : side === 'left' ? { xPercent: -30, rotate: 90 } : { xPercent: 30, rotate: -90 };
@@ -67,6 +71,7 @@ function ghostPass() {
   const L = layer();
   const g = createMonster('ghost', { cls: 'ev-ghost', label: false });
   L.appendChild(g); trackEyes(g);
+  setTimeout(() => audio.voice('ghost'), 2500);
   const dir = Math.random() < 0.5 ? 1 : -1;
   const y = rand(0.15, 0.6) * innerHeight;
   gsap.set(g, { x: dir > 0 ? -220 : innerWidth + 20, y, scaleX: 1 });
@@ -78,6 +83,7 @@ function ghostPass() {
 
 function shootingStar() {
   const L = layer();
+  audio.sfx('twinkle');
   for (let i = 0; i < randi(1, 3); i++) {
     const s = document.createElement('div'); s.className = 'ev-star';
     L.appendChild(s);
@@ -88,6 +94,7 @@ function shootingStar() {
 
 function eyesInDark() {
   const L = layer();
+  audio.sfx('eyes');
   const n = randi(8, 16);
   for (let i = 0; i < n; i++) {
     const e = document.createElement('div'); e.className = 'ev-eyes';
@@ -116,7 +123,9 @@ export function trigger(name) {
 /* ---------- パーティーモード ---------- */
 function party() {
   const on = document.body.classList.toggle('party');
-  if (!on) return;
+  if (!on) { audio.party(0); return; }
+  audio.party(12000); // BGMもテンポアップ
+  audio.sfx('fanfare');
   flash('#ff5ad1', 0.4);
   shake(10, 0.4);
   confetti();

@@ -5,6 +5,7 @@ import { runLoader } from './loader.js';
 import { initMenu } from './menu.js';
 import { initSections } from './sections.js';
 import { initEvents } from './events.js';
+import { audio } from './audio.js';
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -24,6 +25,12 @@ initSky();
 initCursor();
 initSections(lenis);
 initMenu(lenis);
+
+// HUD の音ボタン
+const soundBtn = document.querySelector('.hud-sound');
+const syncSound = (v) => { soundBtn.classList.toggle('is-on', v); soundBtn.setAttribute('aria-pressed', String(v)); };
+audio.onChange(syncSound);
+soundBtn.addEventListener('click', () => audio.toggle());
 
 runLoader().then(() => {
   lenis && lenis.start();

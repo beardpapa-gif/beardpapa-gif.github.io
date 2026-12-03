@@ -1,5 +1,6 @@
 // 召喚の儀（ローダー）→ 瞳孔に吸い込まれて本編へ
 import { reduceMotion, pick } from './utils.js';
+import { audio } from './audio.js';
 
 const MSGS = [
   '召喚の儀を執り行っています…', 'スライムを起こしています…', 'ゴーストのシーツにアイロン中…',
@@ -39,6 +40,8 @@ export function runLoader() {
 
     Promise.all([new Promise((r) => tl.eventCallback('onComplete', r)), fontsReady]).then(() => {
       clearInterval(msgTimer);
+      return chooseSound(msg);
+    }).then(() => {
       msg.textContent = '……目覚めよ。';
       const iris = document.getElementById('iris');
       const out = gsap.timeline({ onComplete: () => { L.remove(); iris.remove(); resolve(); } });
@@ -60,7 +63,29 @@ export function runLoader() {
         .fromTo(iris, { '--r': '0vmax' }, { '--r': '150vmax', duration: 1.3, ease: 'expo.inOut' })
         .fromTo('.iris-ring', { width: 0, height: 0, opacity: 1 }, { width: '300vmax', height: '300vmax', duration: 1.3, ease: 'expo.inOut' }, '<');
       // ヒーロー演出はリング展開の途中から開始
-      out.add(() => document.dispatchEvent(new CustomEvent('soiree:reveal')), '-=1.0');
+      out.add(() => { audio.startMusic(); document.dispatchEvent(new CustomEvent('soiree:reveal')); }, '-=1.0');
     });
+  });
+}
+
+/** 入場前に音あり／なしを選んでもらう（ブラウザは操作なしに音を出せないため） */
+function chooseSound(msg) {
+  return new Promise((resolve) => {
+    const box = document.querySelector('.loader-enter');
+    const btns = [...box.querySelectorAll('button')];
+    gsap.killTweensOf(msg); gsap.set(msg, { opacity: 1, y: 0 });
+    msg.textContent = '夜会の扉の前に着きました。音楽はいかが？';
+    box.hidden = false;
+    gsap.fromTo(btns, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: 'expo.out' });
+    const pref = audio.pref();
+    (pref === false ? btns[1] : btns[0]).focus({ preventScroll: true });
+    let chosen = false;
+    btns.forEach((b) => b.addEventListener('click', () => {
+      if (chosen) return; chosen = true;
+      const on = b.dataset.sound === '1';
+      audio.enable(on); // クリックの中で音声を有効化する
+      if (on) audio.sfx('awaken');
+      gsap.to(box, { opacity: 0, y: -10, duration: 0.35, onComplete: () => { box.hidden = true; resolve(); } });
+    }, { once: true }));
   });
 }

@@ -14,6 +14,7 @@ assets/js/
   sections.js  各セクション演出・仮データ（WORKS / SKILLS / MILES）
   menu.js      メニュー & 噛みつき遷移
   events.js    ランダムイベント / パーティーモード（p-a-r-t-y）
+  audio.js     BGM・効果音（Web Audio でその場で合成、音声ファイルなし）
   bg.js        背景キャンバス（星・霧・火の粉）
   cursor.js    ヒノタマ・カーソル
 ```

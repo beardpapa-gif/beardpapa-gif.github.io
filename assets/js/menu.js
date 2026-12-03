@@ -2,6 +2,7 @@
 import { shake, flash, reduceMotion, mouse } from './utils.js';
 import { monsterSVG } from './monsters.js';
 import { cursorFx } from './cursor.js';
+import { audio } from './audio.js';
 
 let busy = false;
 
@@ -17,7 +18,8 @@ export function chomp(midFn) {
     tl.set(jaws, { visibility: 'visible' })
       .fromTo(top, { yPercent: -100 }, { yPercent: 0, duration: 0.42, ease: 'power4.in' }, 0)
       .fromTo(bot, { yPercent: 100 }, { yPercent: 0, duration: 0.42, ease: 'power4.in' }, 0)
-      .add(() => { shake(14, 0.35); flash('#ff2a4a', 0.25); cursorFx.burst(innerWidth / 2, innerHeight / 2, 40, 0); })
+      .add(() => { shake(14, 0.35); flash('#ff2a4a', 0.25); cursorFx.burst(innerWidth / 2, innerHeight / 2, 40, 0); }, '-=0.02')
+      .add(() => audio.sfx('chomp'), '-=0.06')
       .add(async () => { tl.pause(); await (midFn && midFn()); tl.resume(); })
       .to(top, { yPercent: -6, duration: 0.08, ease: 'power1.out' }, '+=0.12')
       .to(bot, { yPercent: 6, duration: 0.08, ease: 'power1.out' }, '<')

@@ -3,6 +3,7 @@ import { MONSTERS, MONSTER_KEYS, createMonster, monsterSVG } from './monsters.js
 import { splitChars, scramble, say, shake, flash, trackEyes, mouse, rand, pick, clamp, reduceMotion, eyeOverride, autoPause } from './utils.js';
 import { theme } from './bg.js';
 import { cursorFx } from './cursor.js';
+import { audio } from './audio.js';
 
 /* ======================================================
    テーマ（セクションごとに夜の色が変わる）
@@ -21,6 +22,7 @@ const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 function applyTheme(name, instant = false) {
   if (name === currentTheme) return;
   currentTheme = name;
+  audio.setScene(name); // BGMの編曲も切り替え
   const t = THEMES[name]; if (!t) return;
   const d = instant ? 0 : 1.4;
   // :root の CSS変数を毎フレーム書き換えると全要素のスタイル再計算が走るため、
@@ -171,6 +173,7 @@ export function poke(m) {
     .to(svg, { y: -70, scaleY: 1.15, scaleX: 0.9, rotate: rand(-15, 15), duration: 0.35, ease: 'power3.out' })
     .to(svg, { y: 0, scaleY: 1, scaleX: 1, rotate: 0, duration: 0.5, ease: 'bounce.out' });
   say(m, pick(MONSTERS[key].lines));
+  audio.voice(key);
   const r = m.getBoundingClientRect();
   cursorFx.burst(r.left + r.width / 2, r.top + r.height * 0.6, 16, key === 'wisp' || key === 'slime' ? 170 : 30);
 }
@@ -392,6 +395,7 @@ function openWork(i, card, lenis) {
   wdState = { card, srcArt, i };
 
   gsap.timeline()
+    .add(() => audio.sfx('whoosh', true), 0)
     .fromTo(wd, { clipPath: `circle(0% at ${cx}% ${cy}%)` }, { clipPath: `circle(150% at ${cx}% ${cy}%)`, duration: 1, ease: 'expo.inOut' }, 0)
     .to(flyer, { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 0, duration: 1, ease: 'expo.inOut' }, 0)
     .add(() => { gsap.set(art, { opacity: 1 }); flyer.remove(); })
@@ -403,6 +407,7 @@ function initWorkDetail(lenis) {
   const wd = document.getElementById('work-detail');
   const close = () => {
     if (!wdState) return;
+    audio.sfx('whoosh', false);
     const { card, srcArt } = wdState;
     const art = wd.querySelector('.wd-art .art');
     const from = art.getBoundingClientRect();
@@ -460,6 +465,7 @@ function initWatcher() {
   let shook1 = false, shook2 = false;
   const tl = gsap.timeline({
     scrollTrigger: { trigger: sec, start: 'top top', end: '+=320%', pin: '.watcher-pin', scrub: 1, anticipatePin: 1 },
+    onUpdate() { audio.setWatcherSmile(this.time() >= 6.2); }, // にっこりした後は長調の曲へ
     defaults: { ease: 'none' },
   });
   tl.to('.w-veil', { opacity: 1, duration: 1 })
@@ -473,7 +479,7 @@ function initWatcher() {
     .to('.ge-lid.top', { attr: { y: -880 }, duration: 0.5, ease: 'expo.out' }, 3.6)
     .to('.ge-lid.bot', { attr: { y: 620 }, duration: 0.5, ease: 'expo.out' }, 3.6)
     .to('.ge-lashes', { opacity: 1, duration: 0.3 }, 3.6)
-    .call(() => { if (!shook1) { shook1 = true; shake(22, 0.7); flash('#ff3b1f', 0.5); } }, null, 3.65)
+    .call(() => { if (!shook1) { shook1 = true; shake(22, 0.7); flash('#ff3b1f', 0.5); audio.sfx('boom'); } }, null, 3.65)
     .to(lines[1], { opacity: 1, y: 0, stagger: 0.04, duration: 0.4 }, 3.8)
     .to('.ge-pupil', { attr: { rx: 12 }, duration: 0.6 }, 4.2)
     .to(lines[1], { opacity: 0, scale: 1.4, stagger: 0.02, duration: 0.5 }, 5.2)
@@ -485,7 +491,7 @@ function initWatcher() {
     .set(happy, { opacity: 1 }, 6.2)
     .to(happy, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.out' }, 6.2)
     .to('.ge-blush', { opacity: 1, duration: 0.6 }, 6.6)
-    .call(() => { if (!shook2) { shook2 = true; cursorFx.burst(innerWidth / 2, innerHeight / 2, 60, 340); } }, null, 6.7)
+    .call(() => { if (!shook2) { shook2 = true; cursorFx.burst(innerWidth / 2, innerHeight / 2, 60, 340); audio.sfx('smile'); } }, null, 6.7)
     .to(lines[2], { opacity: 1, y: 0, stagger: 0.05, duration: 0.5 }, 6.8)
     .to(fr, { scale: 1, opacity: 1, duration: 0.6, stagger: 0.15, ease: 'back.out(2)' }, 7.2)
     .to('.w-veil', { opacity: 0.4, duration: 1 }, 7.6)
@@ -568,6 +574,7 @@ function initSkills() {
   potions.forEach((p) => {
     const pop = () => {
       const cork = p.querySelector('.cork');
+      audio.sfx('pop');
       gsap.timeline().to(cork, { y: -90, rotate: rand(-200, 200), duration: 0.45, ease: 'power3.out', transformOrigin: '50% 50%' })
         .to(cork, { y: 0, rotate: 0, duration: 0.8, ease: 'bounce.out' });
       const r = p.getBoundingClientRect();
@@ -590,11 +597,12 @@ function initSkills() {
   const brew = () => {
     if (busy) return; busy = true;
     const k = pick(MONSTER_KEYS);
+    audio.sfx('brew');
     const m = createMonster(k, { cls: 'brewed', label: false });
     cw.appendChild(m); trackEyes(m);
     gsap.timeline({ onComplete: () => { m.remove(); busy = false; } })
       .fromTo(m, { yPercent: 60, scale: 0.2, rotate: -30 }, { yPercent: -70, scale: 1, rotate: 0, duration: 0.8, ease: 'back.out(2)' })
-      .add(() => say(m, `${MONSTERS[k].name}だよ！ ${pick(MONSTERS[k].lines)}`, { dur: 2000 }))
+      .add(() => { say(m, `${MONSTERS[k].name}だよ！ ${pick(MONSTERS[k].lines)}`, { dur: 2000 }); audio.voice(k); })
       .to(m, { yPercent: 60, scale: 0.2, rotate: 30, duration: 0.5, ease: 'back.in(2)' }, '+=2');
     shake(6, 0.3);
     const r = cw.querySelector('.cauldron').getBoundingClientRect();
@@ -668,6 +676,7 @@ function initContact(lenis) {
   let opened = false;
   const open = () => {
     if (opened) return; opened = true;
+    audio.sfx('seal');
     env.classList.add('opened');
     const r = seal.getBoundingClientRect();
     cursorFx.burst(r.left + r.width / 2, r.top + r.height / 2, 50, 350);

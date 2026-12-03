@@ -55,6 +55,10 @@
       <div class="loader-count"><span class="num">000</span><span class="pct">%</span></div>
     </div>
     <p class="loader-msg">召喚の儀を執り行っています…</p>
+    <div class="loader-enter" hidden>
+      <button type="button" class="le-btn le-on" data-sound="1" data-cursor="入場"><span class="le-ico">♪</span>音楽と一緒に入場<small>おすすめ</small></button>
+      <button type="button" class="le-btn le-off" data-sound="0" data-cursor="入場"><span class="le-ico">✕</span>静かに入場</button>
+    </div>
     <p class="loader-foot">MONSTERS' SOIRÉE — EST. 20XX</p>
   </div>
   <div id="iris" aria-hidden="true"><div class="iris-ring"></div></div>
@@ -74,6 +78,10 @@
       <span>NOCTURNE<small>仮ロゴ</small></span>
     </a>
     <div class="hud-clock" aria-label="現在時刻"><span class="hc-time">--:--</span><span class="hc-msg">丑三つ時を計測中…</span></div>
+    <div class="hud-right">
+    <button class="hud-sound" type="button" aria-label="BGMと効果音" aria-pressed="false" data-cursor="音">
+      <span class="hs-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="hs-txt">SOUND</span>
+    </button>
     <button class="hud-menu" aria-label="メニューを開く" aria-expanded="false" data-cursor="覗く">
       <svg viewBox="0 0 64 40" aria-hidden="true">
         <path class="hm-outline" d="M4 20 Q32 -6 60 20 Q32 46 4 20Z" />
@@ -82,6 +90,7 @@
       </svg>
       <span class="hm-txt">MENU</span>
     </button>
+    </div>
   </header>
 
   <aside class="candle" aria-hidden="true">
